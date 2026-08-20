@@ -104,7 +104,18 @@ assert_fallbacks_match moshi_toggle_command "$ROOT_DIR/scripts/moshi-toggle" "$R
 assert_fallbacks_match moshi_pair_check_command "$ROOT_DIR/scripts/moshi-doctor" "$ROOT_DIR/scripts/moshi-seed-pairing"
 
 # --- plugin entry: defaults, exported formats, bindings --------------------
+# Keep the plugin's background pairing seed deterministic and wait for it to
+# finish before later tests start replacing @moshi_paired fixtures. Otherwise
+# a real paired moshi-hook on the host can race those fixture writes.
+tmux_test set-option -gq @moshi_pair_check_command "printf 'status: unpaired\n'"
 "$ROOT_DIR/tmux-moshi.tmux"
+
+i=0
+while [ "$i" -lt 50 ] && [ "$(tmux_test show-option -gqv @moshi_paired)" != "no" ]; do
+	i=$((i + 1))
+	sleep 0.1
+done
+assert_eq "no" "$(tmux_test show-option -gqv @moshi_paired)" "initial pairing seed completes deterministically"
 
 assert_eq "󰄛" "$(tmux_test show-option -gqv @moshi_icon)" "default icon is set"
 assert_eq "moshi-hook serve" "$(tmux_test show-option -gqv @moshi_daemon_match)" "default daemon match is set"

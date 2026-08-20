@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Tests
+
+- Isolate the background pairing seed from the host's real Moshi state so the
+  paired and unpaired rendering fixtures cannot race it.
+
 ## [0.4.0] - 2026-07-12
 
 ### Fixed
