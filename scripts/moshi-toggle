@@ -25,12 +25,18 @@ sh -c "$toggle_cmd" >/dev/null 2>&1
 script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 "$script_dir/moshi-seed-pairing" >/dev/null 2>&1 || true
 
-if ! pgrep -f "$match" >/dev/null 2>&1; then
+pgrep -f "$match" >/dev/null 2>&1
+process_status=$?
+if [ "$process_status" -gt 1 ]; then
+	color="$unpaired"; suffix="UNKNOWN"
+elif [ "$process_status" -eq 1 ]; then
 	color="$off"; suffix="OFF"
-elif [ "$(opt @moshi_paired)" = "yes" ]; then
-	color="$paired"; suffix="ON (paired)"
 else
-	color="$unpaired"; suffix="ON (unpaired)"
+	case "$(opt @moshi_paired)" in
+		yes) color="$paired"; suffix="ON (paired)" ;;
+		no) color="$unpaired"; suffix="ON (unpaired)" ;;
+		*) color="$unpaired"; suffix="ON (pairing unknown)" ;;
+	esac
 fi
 tmux display-message -d 2500 "#[fg=${color}]${icon} Moshi notifications ${suffix}"
 exit 0

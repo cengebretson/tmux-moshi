@@ -196,6 +196,14 @@ else
 fi
 assert_eq "yes" "$(tmux_test show-option -gqv @moshi_paired)" "toggle refreshes the cached pairing afterward"
 
+tmux_test set-option -gq @moshi_pair_check_command false
+"$ROOT_DIR/scripts/moshi-seed-pairing"
+assert_eq yes "$(tmux_test show-option -gqv @moshi_paired)" "failed pairing refresh retains cache"
+mkdir "$TMP_BIN/failed-probe"
+printf '#!/bin/sh\nexit 2\n' >"$TMP_BIN/failed-probe/pgrep"
+chmod +x "$TMP_BIN/failed-probe/pgrep"
+assert_contains ' ?' "$(PATH="$TMP_BIN/failed-probe:$PATH" "$ROOT_DIR/scripts/moshi-status")" "process errors render unknown"
+
 # --- moshi-seed-pairing: maps probe output to @moshi_paired ----------------
 tmux_test set-option -gq @moshi_pair_check_command "printf 'status: paired\n'"
 "$ROOT_DIR/scripts/moshi-seed-pairing"

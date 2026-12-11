@@ -86,14 +86,18 @@ fi
 
 # 6. Live state (a stopped/unpaired daemon is a note, not a failure).
 match="$(opt @moshi_daemon_match)"; [ -n "$match" ] || match="moshi-hook serve"
-if pgrep -f "$match" >/dev/null 2>&1; then
-	if [ "$(opt @moshi_paired)" = "yes" ]; then
-		ok "daemon is running and paired"
-	else
-		note "daemon is running but unpaired (no pushes will be delivered)"
-	fi
-else
+pgrep -f "$match" >/dev/null 2>&1
+process_status=$?
+if [ "$process_status" -gt 1 ]; then
+	warn "daemon state unknown (process lookup failed)"
+elif [ "$process_status" -eq 1 ]; then
 	note "daemon is stopped (notifications off)"
+else
+	case "$(opt @moshi_paired)" in
+		yes) ok "daemon is running and paired" ;;
+		no) note "daemon is running but unpaired (no pushes will be delivered)" ;;
+		*) note "daemon is running; pairing unknown" ;;
+	esac
 fi
 
 if [ "$fails" -gt 0 ]; then

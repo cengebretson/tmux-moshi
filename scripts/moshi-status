@@ -23,7 +23,11 @@ case "${1:-}" in
 	--compact|compact) on_label=""; off_label="" ;;
 esac
 
-if ! pgrep -f "$match" >/dev/null 2>&1; then
+pgrep -f "$match" >/dev/null 2>&1
+process_status=$?
+if [ "$process_status" -gt 1 ]; then
+	color="$unpaired"; label=" ?"
+elif [ "$process_status" -eq 1 ]; then
 	color="$off"; label="$off_label"
 elif [ "$(opt @moshi_paired)" = "yes" ]; then
 	color="$paired"; label="$on_label"

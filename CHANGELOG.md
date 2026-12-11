@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Distinguish process inspection errors from stopped daemons and retain pairing state when a refresh fails.
+
 ## [0.4.1] - 2026-08-20
 
 ### Tests

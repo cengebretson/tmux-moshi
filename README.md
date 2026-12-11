@@ -6,7 +6,7 @@
 A tmux status-line indicator and one-key/one-click toggle for the
 [Moshi](https://getmoshi.app/) **agent-hook notification daemon** (`moshi-hook`),
 which pushes agent notifications to the [Moshi iOS terminal app](https://getmoshi.app/).
-It shows a 3-state `󰄛` glyph in the status bar, lets you flip the daemon off/on from
+It shows a `󰄛` glyph in the status bar, lets you flip the daemon off/on from
 a key or a mouse click, and reports the landed state — without leaking the toggle
 command's output into your active pane.
 
@@ -18,9 +18,10 @@ command's output into your active pane.
 
 ## What it does
 
-- **3-state indicator** rendered by `scripts/moshi-status`:
+- **Daemon indicator** rendered by `scripts/moshi-status`:
   - dim `󰄛 off` — daemon stopped
-  - amber `󰄛 on` — daemon running but **not paired** (won't push)
+  - amber `󰄛 on` — daemon running without confirmed pairing
+  - amber `󰄛 ?` — process lookup failed (also shown in compact mode)
   - green `󰄛 on` — daemon running **and paired**
 - **Toggle** (`prefix` + `N` by default) flips the daemon and flashes the result.
 - **Click-to-toggle**: the glyph is wrapped in a `range=user` region, so a
@@ -73,7 +74,7 @@ Set any of these before the plugin loads:
 | `@moshi_color_paired` | `#a6e3a1` | green — up + paired |
 | `@moshi_daemon_match` | `moshi-hook serve` | `pgrep -f` pattern: "is the daemon up" |
 | `@moshi_toggle_command` | `fish -l -c 'moshi-notify toggle'` | command that flips the daemon |
-| `@moshi_pair_check_command` | `moshi-hook status` | probed at load, after every toggle, and via the right-click *Refresh pairing*; a line matching `^status:\s+paired` sets paired |
+| `@moshi_pair_check_command` | `moshi-hook status` | probed at load, after every toggle, and via the right-click *Refresh pairing*; a successful probe reporting `status: paired` or `status: unpaired` updates the cache; failed or inconclusive probes preserve it |
 | `@moshi_toggle_key` | `N` | prefix key to bind; empty string disables the binding |
 | `@moshi_enable_mouse` | `on` | bind left-click toggle, right-click menu, release-consume |
 | `@moshi_range_name` | `moshi` | the `range=user|X` name the click handler matches |
