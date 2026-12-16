@@ -92,6 +92,8 @@ if [ "$process_status" -gt 1 ]; then
 	warn "daemon state unknown (process lookup failed)"
 elif [ "$process_status" -eq 1 ]; then
 	note "daemon is stopped (notifications off)"
+elif [ "$(opt @moshi_pairing_stale)" = yes ]; then
+	warn "daemon is running, pairing refresh failed"
 else
 	case "$(opt @moshi_paired)" in
 		yes) ok "daemon is running and paired" ;;

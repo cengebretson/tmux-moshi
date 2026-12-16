@@ -31,6 +31,8 @@ if [ "$process_status" -gt 1 ]; then
 	color="$unpaired"; suffix="UNKNOWN"
 elif [ "$process_status" -eq 1 ]; then
 	color="$off"; suffix="OFF"
+elif [ "$(opt @moshi_pairing_stale)" = yes ]; then
+	color="$unpaired"; suffix="ON (pairing unknown)"
 else
 	case "$(opt @moshi_paired)" in
 		yes) color="$paired"; suffix="ON (paired)" ;;

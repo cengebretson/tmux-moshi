@@ -175,6 +175,13 @@ paired_out="$("$ROOT_DIR/scripts/moshi-status")"
 assert_contains " on" "$paired_out" "status renders on when the daemon is running"
 assert_contains "$(tmux_test show-option -gqv @moshi_color_paired)" "$paired_out" "paired state uses the configured green color"
 
+tmux_test set-option -gq @moshi_pair_check_command false
+"$ROOT_DIR/scripts/moshi-seed-pairing"
+assert_contains " on?" "$("$ROOT_DIR/scripts/moshi-status")" "failed refresh marks cached pairing stale"
+tmux_test set-option -gq @moshi_pair_check_command "printf 'status: paired\n'"
+"$ROOT_DIR/scripts/moshi-seed-pairing"
+assert_eq "$paired_out" "$("$ROOT_DIR/scripts/moshi-status")" "successful refresh restores green"
+
 tmux_test set-option -gq @moshi_paired no
 unpaired_out="$("$ROOT_DIR/scripts/moshi-status")"
 assert_contains "$(tmux_test show-option -gqv @moshi_color_unpaired)" "$unpaired_out" "unpaired state uses the configured amber color"

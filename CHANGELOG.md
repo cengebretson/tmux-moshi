@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Show stale pairing after failed or inconclusive refreshes and restore the indicator on success.
+
 ## [0.4.2] - 2026-12-10
 
 ### Fixed

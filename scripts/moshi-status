@@ -29,6 +29,8 @@ if [ "$process_status" -gt 1 ]; then
 	color="$unpaired"; label=" ?"
 elif [ "$process_status" -eq 1 ]; then
 	color="$off"; label="$off_label"
+elif [ "$(opt @moshi_pairing_stale)" = yes ]; then
+	color="$unpaired"; label=" on?"
 elif [ "$(opt @moshi_paired)" = "yes" ]; then
 	color="$paired"; label="$on_label"
 else

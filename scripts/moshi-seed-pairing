@@ -1,16 +1,23 @@
 #!/usr/bin/env bash
 # tmux-moshi: probe Moshi pairing once and cache the result in @moshi_paired
 # (read by moshi-status). The probe can touch the Keychain and be slow, so the
-# plugin runs this backgrounded at load and after a toggle. Safe no-op when
-# moshi-hook is absent (the probe leaves the cache untouched). Exits 0.
+# plugin runs this backgrounded at load and after a toggle. An inconclusive probe
+# marks the last known pairing stale. Exits 0.
 opt() { tmux show-option -gqv "$1"; }
 
 check_cmd="$(opt @moshi_pair_check_command)"; [ -n "$check_cmd" ] || check_cmd="moshi-hook status"
 
-result="$(sh -c "$check_cmd" 2>/dev/null)" || exit 0
-if grep -Eq '^status:[[:space:]]+paired([[:space:]]|$)' <<<"$result"; then
-	tmux set-option -g @moshi_paired yes
-elif grep -Eq '^status:[[:space:]]+unpaired([[:space:]]|$)' <<<"$result"; then
-	tmux set-option -g @moshi_paired no
+pairing=""
+if result="$(sh -c "$check_cmd" 2>/dev/null)"; then
+	if grep -Eq '^status:[[:space:]]+paired([[:space:]]|$)' <<<"$result"; then
+		pairing=yes
+	elif grep -Eq '^status:[[:space:]]+unpaired([[:space:]]|$)' <<<"$result"; then
+		pairing=no
+	fi
+fi
+if [ -n "$pairing" ]; then
+	tmux set-option -g @moshi_paired "$pairing" \; set-option -guq @moshi_pairing_stale
+else
+	tmux set-option -g @moshi_pairing_stale yes
 fi
 exit 0
