@@ -10,17 +10,16 @@ It shows a `󰄛` glyph in the status bar, lets you flip the daemon off/on from
 a key or a mouse click, and reports the landed state — without leaking the toggle
 command's output into your active pane.
 
-> Bespoke by design. It drives a personal `moshi-hook` brew service and a
-> `moshi-notify` shell helper, so it is meant to be vendored into your own tmux
-> config rather than installed by a general audience. Everything external is
-> injected through options (see [Configuration](#configuration)), so you can point
-> it at whatever your toggle/probe commands actually are.
+> TPM installs the indicator and controls. The default toggle uses a Fish
+> function named `moshi-notify`. Install the daemon separately and configure
+> [the toggle command](#overriding-the-toggle) for your setup.
 
 ## What it does
 
 - **Daemon indicator** rendered by `scripts/moshi-status`:
   - dim `󰄛 off` — daemon stopped
   - amber `󰄛 on` — daemon running without confirmed pairing
+  - amber `󰄛 on?` — daemon running, pairing probe inconclusive
   - amber `󰄛 ?` — process lookup failed (also shown in compact mode)
   - green `󰄛 on` — daemon running **and paired**
 - **Toggle** (`prefix` + `N` by default) flips the daemon and flashes the result.
@@ -29,8 +28,8 @@ command's output into your active pane.
   click never leaks into the focused pane.
 - **Right-click menu**: right-click the glyph for a `display-menu` — toggle,
   refresh pairing, or open the doctor.
-- **Compact mode**: `@moshi_status_compact` renders the glyph icon-only (colour
-  conveys state) for narrow clients like a phone bar.
+- **Compact mode**: `@moshi_status_compact` hides ordinary on/off labels on narrow clients.
+  Probe failures still show `?` or `on?`.
 - **Doctor**: `scripts/moshi-doctor` diagnoses tmux version, plugin load,
   status-line wiring, external deps, and live state.
 - **Cheap pairing**: the slow, Keychain-touching pairing probe runs at load
@@ -46,7 +45,9 @@ command's output into your active pane.
 set -g @plugin 'cengebretson/tmux-moshi'
 ```
 
-### Local / vendored (recommended here, given the bespoke deps)
+Press **prefix + I** to install.
+
+### Local checkout
 
 ```tmux
 run-shell '~/path/to/tmux-moshi/tmux-moshi.tmux'
@@ -61,6 +62,18 @@ set -ga status-right "#{E:@moshi_status}"
 
 `@moshi_status` already includes the `range=user|moshi` wrapper, so the click
 handler works wherever you place it. Surround it with your own separators/spacing.
+
+### Orbit Slate
+
+To place Moshi after the agent summary, set this before sourcing Slate.
+
+```tmux
+set -g @orbit_status_suffix '#{E:@moshi_status}'
+```
+
+Use one placement per status line. Keep the exported mouse range intact so
+clicks still reach Moshi. The indicator works independently of Orbit and
+tmux-attention. Set `@moshi_icon` to a text glyph if your font lacks the cat.
 
 ## Configuration
 

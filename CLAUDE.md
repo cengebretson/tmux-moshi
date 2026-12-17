@@ -1,10 +1,15 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code
-in this repository.
+# tmux-moshi contributor guide
 
 See `README.md` for what the plugin does, its parts (status script, toggle,
 pairing seed, mouse handling), and configuration.
+
+## Status integration
+
+Moshi owns daemon state, pairing and toggling. Themes such as Orbit Slate
+can embed the exported formats without changing the plugin. Keep full and
+compact output inside the configured mouse range. Preserve the distinction
+between a failed process lookup, stale pairing and a stopped daemon.
+Use the fake probes in tests instead of toggling a live service.
 
 ## Layout
 
@@ -13,7 +18,7 @@ pairing seed, mouse handling), and configuration.
 - `scripts/moshi-status` — emits the styled 3-state indicator (read by `#()` in
   `@moshi_status`).
 - `scripts/moshi-toggle` — flips the daemon, then reports the landed state.
-- `scripts/moshi-seed-pairing` — caches the pairing probe into `@moshi_paired`.
+- `scripts/moshi-seed-pairing` — caches the last conclusive result in `@moshi_paired` and tracks inconclusive probes with `@moshi_pairing_stale`.
 - `scripts/moshi-doctor` — health check (tmux version, plugin load, status-line
   wiring, external deps, live state); also the right-click menu's doctor item.
 
